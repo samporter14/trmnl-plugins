@@ -20,7 +20,7 @@
           <span class="label lg:label--large" data-clamp="1">{{ r.dest }}</span>
         </div>
         <div class="flex flex--row flex--wrap flex--bottom gap--medium">
-          <span class="value value--large lg:value--xxlarge lg:portrait:value--large value--tnums">{{ r.times[0] }}</span>
+          <span class="value value--large lg:value--xxlarge lg:landscape:value--xlarge lg:portrait:value--large value--tnums">{{ r.times[0] }}</span>
           {% for t in r.times offset: 1 %}<span class="value value--small lg:value--base value--tnums">{{ t }}</span>{% endfor %}
         </div>
       </div>
