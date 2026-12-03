@@ -1,0 +1,35 @@
+---
+strategy: polling
+polling_verb: get
+polling_url: (see polling_url.liquid)
+no_screen_padding: 'no'
+dark_mode: 'no'
+refresh_interval_floor: 60
+name: Postcard from Mars
+custom_fields:
+- keyname: about
+  name: About This Plugin
+  field_type: author_bio
+  category: education
+  github_url: https://github.com/samporter14
+  description: >-
+    The newest raw photo from NASA's Curiosity or Perseverance rover, with the sol (Mars day) it was taken,
+    the camera, and how long ago. Raw images are unprocessed and appear on NASA's public feed hours to weeks
+    after they are taken, so "newest" means newest published. Images from NASA/JPL-Caltech raw image feeds
+    (mars.nasa.gov). Unofficial; not affiliated with NASA or JPL.
+- keyname: rover
+  field_type: select
+  name: Rover
+  options:
+  - Whichever sent the newest photo
+  - Curiosity
+  - Perseverance
+  default: Whichever sent the newest photo
+- keyname: cameras
+  field_type: select
+  name: Cameras
+  options:
+  - Landscape cameras (Navcam, Mastcam)
+  - Also hazard and arm cameras
+  default: Landscape cameras (Navcam, Mastcam)
+  description: Laser-spectrometer close-ups (ChemCam/SuperCam RMI), sky and sample-tube cameras are always left out because they are too dark or low in contrast to read on e-ink.
