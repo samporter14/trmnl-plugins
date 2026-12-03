@@ -1,0 +1,15 @@
+{%- assign r = rover | default: "newest" | downcase -%}
+{%- assign c = cameras | default: "landscape" | downcase -%}
+{%- if c contains "hazard" -%}
+{%- assign msl_cams = "NAV_LEFT_B|MAST_LEFT|FHAZ_LEFT_B|RHAZ_LEFT_B|MAHLI" -%}
+{%- assign m20_cams = "|NAVCAM_LEFT|MCZ_LEFT|FRONT_HAZCAM_LEFT_A|REAR_HAZCAM_LEFT|SHERLOC_WATSON" -%}
+{%- else -%}
+{%- assign msl_cams = "NAV_LEFT_B|MAST_LEFT" -%}
+{%- assign m20_cams = "|NAVCAM_LEFT|MCZ_LEFT" -%}
+{%- endif -%}
+{%- unless r contains "perseverance" %}
+https://mars.nasa.gov/api/v1/raw_image_items/?order=sol%20desc,date_taken%20desc&per_page=40&page=0&condition_1=msl:mission&search={{ msl_cams | url_encode }}
+{%- endunless -%}
+{%- unless r contains "curiosity" %}
+https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json&num=25&page=0&order=sol+desc&search={{ m20_cams | url_encode }}
+{%- endunless -%}
