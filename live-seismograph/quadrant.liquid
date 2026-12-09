@@ -1,0 +1,26 @@
+<div class="layout layout--col layout--stretch gap--xsmall">
+  {% if sta_offline %}
+  <div class="flex flex--col flex--center stretch-x grow gap--small">
+    <span class="title title--small lg:title--base text--center" data-clamp="3">{{ offline_msg }}</span>
+    <span class="label label--small lg:label--base">Pick another station in the plugin settings.</span>
+  </div>
+  {% else %}
+  <div class="flex flex--row stretch-x grow h--0 gap--xsmall">
+    <div class="w--[44px] lg:w--[72px] no-shrink h--full flex flex--col">
+      {%- for k in (0..5) -%}{%- assign ago = 5 | minus: k -%}{%- assign r = ago | modulo: 2 -%}
+      <div class="grow h--0 flex flex--row flex--right flex--center-y">{% if ago == 0 %}<span class="label lg:label--base label--inverted">Now</span>{% elsif r == 0 %}<span class="label label--small lg:label--base">-{{ ago }} h</span>{% endif %}</div>
+      {%- endfor -%}
+    </div>
+    <svg class="grow h--full" xmlns="http://www.w3.org/2000/svg" viewBox="145 580.04 910 175.56" preserveAspectRatio="none">{{ heli_defs }}{{ heli_img }}</svg>
+  </div>
+  {% endif %}
+  <div class="flex flex--col flex--left stretch-x">
+    <span class="label label--small lg:label--base" data-clamp="1" data-clamp-lg="2">{{ quake_short | default: "Each line is one hour" }}</span>
+    <span class="label label--small lg:label--base label--gray 1bit:text--black" data-clamp="1" data-clamp-lg="2">Plot: USGS · {{ sta_full }}{% if sta_place != blank %}, {{ sta_place }}{% endif %}</span>
+  </div>
+</div>
+<div class="title_bar">
+  <img class="image image-stroke" src="data:image/svg+xml;base64,{{ seis_icon | base64_encode }}" />
+  <span class="title">{{ title }}</span>
+  <span class="instance">{{ sta }} · last 6 h</span>
+</div>
