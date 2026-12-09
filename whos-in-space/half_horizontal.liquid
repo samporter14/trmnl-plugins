@@ -1,0 +1,27 @@
+{%- comment -%} Spacecraft rows: 4 on OG and X portrait, 5 on X landscape, with "+N more" under the count. {%- endcomment -%}
+<div class='layout layout--row layout--stretch gap--medium'>
+  {% if error != blank %}
+  <span class='title title--small lg:title--base'>{{ error }}</span>
+  {% else %}
+  <div class='flex flex--col flex--center gap--xsmall no-shrink w--[22cqw]'>
+    <span class='value value--xxlarge lg:value--mega value--tnums'>{{ total }}</span>
+    <span class='label lg:label--large text--center'>{{ people_word }}</span>
+    {% if crafts.size > 4 %}<span class='label label--small text--center lg:hidden'>+{{ crafts.size | minus: 4 }} more spacecraft</span>{% endif %}
+    {% if crafts.size > 5 %}<span class='label label--large text--center hidden lg:visible lg:portrait:hidden'>+{{ crafts.size | minus: 5 }} more spacecraft</span>{% endif %}
+    {% if crafts.size > 4 %}<span class='label label--large text--center hidden lg:portrait:visible'>+{{ crafts.size | minus: 4 }} more spacecraft</span>{% endif %}
+  </div>
+  <div class='flex flex--col flex--top flex--left gap--small grow'>
+    {% for c in crafts limit: 5 %}
+    <div class='flex flex--col flex--left stretch-x{% if forloop.index == 5 %} hidden lg:flex lg:portrait:hidden{% endif %}'>
+      <span class='title title--small lg:title--base lg:portrait:title--large' data-clamp='1'>{{ c.name }}{% if c.station != 'Free flight' %} · {{ c.station }}{% endif %}</span>
+      <span class='label label--small lg:label--base lg:portrait:label--large' data-clamp='1' data-clamp-lg='2' data-clamp-lg-portrait='3'>{{ c.names }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+<div class='title_bar'>
+  <img class='image' src='data:image/svg+xml;base64,{{ orbit_icon | base64_encode }}' />
+  <span class='title'>{{ title }}</span>
+  <span class='instance'>{{ credit }}</span>
+</div>

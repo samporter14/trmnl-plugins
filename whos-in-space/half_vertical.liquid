@@ -1,0 +1,27 @@
+{%- comment -%} Spacecraft blocks: 4 on OG, 6 on X, then "+N more" so a busy week never runs under the title bar. {%- endcomment -%}
+<div class='layout layout--col layout--top layout--stretch-x gap--medium'>
+  {% if error != blank %}
+  <span class='title title--small lg:title--base'>{{ error }}</span>
+  {% else %}
+  <div class='flex flex--row flex--left flex--center-y gap--small stretch-x'>
+    <span class='value value--xlarge value--tnums shrink-0'>{{ total }}</span>
+    <div class='flex flex--col flex--left'>
+      <span class='title title--small lg:title--base'>{{ people_word }}</span>
+      <span class='label label--small lg:label--base' data-clamp='2'>{{ station_line }}</span>
+    </div>
+  </div>
+  {% for c in crafts limit: 6 %}
+  <div class='flex flex--col flex--left gap--xsmall stretch-x{% if forloop.index > 4 %} hidden lg:flex{% endif %}'>
+    <span class='label label--underline lg:label--xlarge' data-clamp='1'>{{ c.name }}{% if c.flight_day %} · day {{ c.flight_day }}{% endif %}</span>
+    <span class='description lg:description--xlarge' data-clamp='2' data-clamp-lg='3'>{{ c.names }}</span>
+  </div>
+  {% endfor %}
+  {% if crafts.size > 4 %}<span class='label label--small lg:hidden'>+{{ crafts.size | minus: 4 }} more spacecraft</span>{% endif %}
+  {% if crafts.size > 6 %}<span class='label hidden lg:visible'>+{{ crafts.size | minus: 6 }} more spacecraft</span>{% endif %}
+  {% endif %}
+</div>
+<div class='title_bar'>
+  <img class='image' src='data:image/svg+xml;base64,{{ orbit_icon | base64_encode }}' />
+  <span class='title'>{{ title }}</span>
+  <span class='instance'>corquaid</span>
+</div>
