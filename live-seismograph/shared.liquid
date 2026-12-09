@@ -1,0 +1,26 @@
+{%- capture seis_icon -%}
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12h4l2-5 3 12 3-16 3 13 2-6 1 2h4"/></svg>
+{%- endcapture -%}
+{%- assign sta = trmnl.plugin_settings.custom_fields_values.station | default: "AAM" | strip | upcase -%}
+{%- if sta == "" -%}{%- assign sta = "AAM" -%}{%- endif -%}
+{%- assign sta_place = "" -%}{%- assign sta_net = "" -%}
+{%- if station_code == sta -%}{%- assign sta_place = station_place -%}{%- assign sta_net = station_net -%}{%- endif -%}
+{%- capture sta_full -%}{% if sta_net != blank %}{{ sta_net }}.{% endif %}{{ sta }}{%- endcapture -%}
+{%- assign sta_offline = false -%}
+{%- if station_code == sta and station_check == "offline" or station_code == sta and station_check == "missing" -%}{%- assign sta_offline = true -%}{%- endif -%}
+{%- assign title = trmnl.plugin_settings.instance_name | default: "Live Seismograph" -%}
+{%- assign bust = "now" | date: "%s" | divided_by: 600 -%}
+{%- capture heli_url -%}https://earthquake.usgs.gov/static/earthquake-network-operations/Seismic_Data/telemetry_data/{{ sta }}.png?v={{ bust }}{%- endcapture -%}
+{%- comment -%}
+  USGS plot geometry (1200x900 PNG, same for every live station checked on 2026-12-08): plot frame x 144-1056,
+  24 hourly traces centred at y = 68 + 29.26*k, newest hour on the bottom row; all 24 bands span y 53.37-755.6.
+  The filter turns the coloured traces solid black (luminance < 0.875 -> black, else white) for ePaper.
+  Custom fields are read from trmnl.plugin_settings.custom_fields_values (bare names are empty in markup).
+  station_place / station_check come from the transform; they are used only when station_code matches the field.
+{%- endcomment -%}
+{%- capture heli_defs -%}<defs><filter id="ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 1"/><feFuncG type="discrete" tableValues="0 0 0 0 0 0 0 1"/><feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 1"/></feComponentTransfer></filter></defs>{%- endcapture -%}
+{%- capture heli_img -%}<image href="{{ heli_url }}" x="0" y="0" width="1200" height="900" filter="url(#ink)"/>{%- endcapture -%}
+{%- capture offline_msg -%}{% if station_check == "missing" %}USGS has no drum plot for station {{ sta }}.{% else %}USGS has no recent data from station {{ sta_full }}{% if sta_place != blank %} ({{ sta_place }}){% endif %}. It may be down for maintenance.{% endif %}{%- endcapture -%}
+{%- capture quake_line -%}{% if quake %}Largest quake worldwide, past 24 h: M{{ quake.mag }}, {{ quake.place }}, {{ quake.time_s | plus: trmnl.user.utc_offset | date: "%-l:%M %p" }}{% elsif quake_ok %}No M4.5+ quakes worldwide in the past 24 h{% else %}USGS quake list unavailable right now{% endif %}{%- endcapture -%}
+{%- capture quake_short -%}{% if quake %}Biggest today: M{{ quake.mag }}, {{ quake.place }}{% elsif quake_ok %}No M4.5+ quakes in 24 h{% endif %}{%- endcapture -%}
+{%- capture credit -%}Plot: USGS · station {{ sta_full }}{% if sta_place != blank %}, {{ sta_place }}{% endif %}{%- endcapture -%}

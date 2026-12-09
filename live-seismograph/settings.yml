@@ -1,0 +1,258 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.6
+serverless_language: node
+refresh_interval_floor: '30'
+polling_url: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson
+polling_headers:
+polling_body:
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+custom_fields:
+- keyname: about
+  name: About This Plugin
+  field_type: author_bio
+  category: education
+  github_url: https://github.com/samporter14
+  description: >-
+    A live 24-hour seismograph drum, like the paper helicorders in a seismology lab, from the seismic station
+    you pick: one of about 220 USGS-run stations in the US and around the world. Each line is one hour of
+    ground motion, newest hour at the bottom. The plot is USGS's own public long-period vertical (LHZ) image,
+    filtered to 20-250 second periods, so it shows the slow surface waves from large earthquakes anywhere on
+    Earth best; small local events and traffic are mostly filtered out. USGS redraws the plots about every
+    30 minutes. If a station has no recent data, the screen says so. A caption names the largest M4.5+ quake
+    worldwide in the past 24 hours from the USGS feed, but it does not claim that quake made any particular
+    wiggle. Unofficial; not affiliated with USGS.
+- keyname: station
+  field_type: select
+  name: Station
+  description: Pick the station nearest you. Listed by country, then state or region.
+  default: AAM
+  options:
+  - "Antarctica \u2013 Casey (IU.CASY)": CASY
+  - "Antarctica \u2013 Palmer Station (IU.PMSA)": PMSA
+  - "Antarctica \u2013 Scott Base (IU.SBA)": SBA
+  - "Antarctica \u2013 Vanda \u2013 Dry Valley (GT.VNDA)": VNDA
+  - "Argentina \u2013 Paso Flores (GT.PLCA)": PLCA
+  - "Argentina \u2013 Tornquist (IU.TRQA)": TRQA
+  - "Armenia \u2013 Garni (IU.GNI)": GNI
+  - "Ascension Island \u2013 Butt Crater (II.ASCN)": ASCN
+  - "Australia \u2013 Charters Towers (IU.CTAO)": CTAO
+  - "Australia \u2013 Narrogin (IU.NWAO)": NWAO
+  - "Australia \u2013 NT \u2013 Tennant Creek (II.WRAB)": WRAB
+  - "Australia \u2013 Tasmania \u2013 Hobart (II.TAU)": TAU
+  - "Azores \u2013 Sao Miguel Island \u2013 Cha de Macela (II.CMLA)": CMLA
+  - "Barbados \u2013 Gun Hill (CU.BBGH)": BBGH
+  - "Bolivia \u2013 La Paz (GT.LPAZ)": LPAZ
+  - "Botswana \u2013 Lobatse (GT.LBTB)": LBTB
+  - "Brazil \u2013 Distrito Federal \u2013 Brasilia (GT.BDFB)": BDFB
+  - "Brazil \u2013 Riachuelo (IU.RCBR)": RCBR
+  - "Brazil \u2013 Samuel (IU.SAML)": SAML
+  - "Canada \u2013 Flin Flon (II.FFC)": FFC
+  - "Canada \u2013 NU \u2013 Alert (II.ALE)": ALE
+  - "Canary Islands \u2013 Morro de la Arena (IU.MACI)": MACI
+  - "Cape Verde \u2013 Santiago Island (II.SACV)": SACV
+  - "Chile \u2013 Easter Island \u2013 Rapanui (II.RPN)": RPN
+  - "Chile \u2013 Las Campanas Astronomical Observatory (IU.LCO)": LCO
+  - "China \u2013 Beijing \u2013 Baijiatuan (IC.BJT)": BJT
+  - "China \u2013 Hainan Province \u2013 Qiongzhong (IC.QIZ)": QIZ
+  - "China \u2013 Heilongjiang Province \u2013 Mudanjiang (IC.MDJ)": MDJ
+  - "China \u2013 Hubei Province \u2013 Enshi (IC.ENH)": ENH
+  - "China \u2013 Neimenggu Autonomous Region \u2013 Hailar (IC.HIA)": HIA
+  - "China \u2013 Shanghai (IC.SSE)": SSE
+  - "China \u2013 Tibet (IC.LSA)": LSA
+  - "China \u2013 Xi'an (IC.XAN)": XAN
+  - "China \u2013 Xinjiang Province \u2013 Urumqi (IC.WMQ)": WMQ
+  - "China \u2013 Yunnan Province \u2013 Kunming (IC.KMI)": KMI
+  - "Cocos (Keeling) Islands \u2013 West Island (II.COCO)": COCO
+  - "Cook Islands \u2013 Rarotonga (IU.RAR)": RAR
+  - "Costa Rica \u2013 Las Juntas de Abangares (II.JTS)": JTS
+  - "Cuba \u2013 Guantanamo Bay (CU.GTBY)": GTBY
+  - "Dominican Republic \u2013 Presa de Sabenta (CU.SDDR)": SDDR
+  - "East Falkland Island \u2013 Mount Kent (II.EFI)": EFI
+  - "Ecuador \u2013 Otavalo (IU.OTAV)": OTAV
+  - "Ethiopia \u2013 Mt. Furi (IU.FURI)": FURI
+  - "Fiji \u2013 Monasavu (II.MSVF)": MSVF
+  - "Finland \u2013 Kevo (IU.KEV)": KEV
+  - "Galapagos Islands \u2013 Puerto Ayora (IU.PAYG)": PAYG
+  - "Germany \u2013 Grafenberg (IU.GRFO)": GRFO
+  - "Germany \u2013 Schiltach \u2013 Black Forest Observatory (II.BFO)": BFO
+  - "Greenland \u2013 Sondre Stromfjord (IU.SFJD)": SFJD
+  - "Grenada \u2013 Grenville (CU.GRGR)": GRGR
+  - "Honduras \u2013 Tegucigalpa (CU.TGUH)": TGUH
+  - "Iceland \u2013 Asbjarnarstadir \u2013 Borgarfjordur (II.BORG)": BORG
+  - "Indian Ocean \u2013 Chagos Islands \u2013 Diego Garcia (II.DGAR)": DGAR
+  - "Indonesia \u2013 Sulawesi \u2013 Kappang (II.KAPI)": KAPI
+  - "Ivory Coast \u2013 Dimbokro (GT.DBIC)": DBIC
+  - "Jamaica \u2013 Mount Denham (CU.MTDJ)": MTDJ
+  - "Japan \u2013 Hokkaido Island \u2013 Erimo (II.ERM)": ERM
+  - "Japan \u2013 Matsushiro (IU.MAJO)": MAJO
+  - "Kazakhstan \u2013 Burabay (II.BORK)": BORK
+  - "Kazakhstan \u2013 Kurchatov (II.KURK)": KURK
+  - "Kazakhstan \u2013 Makanchi (IU.MAKZ)": MAKZ
+  - "Kenya \u2013 Kilima Mbogo (IU.KMBO)": KMBO
+  - "Kermadec Islands \u2013 Raoul (IU.RAO)": RAO
+  - "Kiritibati \u2013 Kanton (IU.KNTN)": KNTN
+  - "Kyrgyzstan \u2013 Ala Archa (II.AAK)": AAK
+  - "Madagascar \u2013 Ambohimpanompo (II.ABPO)": ABPO
+  - "Mariana Islands \u2013 Guam (IU.GUMO)": GUMO
+  - "Marshall Islands \u2013 Kwajalein Atoll \u2013 Gagan (II.KWJN)": KWJN
+  - "Mexico \u2013 Sierra la Laguna Baja California Sur (IU.SLBS)": SLBS
+  - "Mexico \u2013 Yucatan \u2013 Tepich (IU.TEIG)": TEIG
+  - "Mongolia \u2013 Ulaanbaatar (IU.ULN)": ULN
+  - "Namibia \u2013 Tsumeb (IU.TSUM)": TSUM
+  - "New Guinea \u2013 Port Moresby (IU.PMG)": PMG
+  - "New Zealand \u2013 South Karori (IU.SNZO)": SNZO
+  - "North Barbuda Island (CU.ANWB)": ANWB
+  - "Norway \u2013 Kongsberg (IU.KONO)": KONO
+  - "Norway \u2013 Spitzbergen \u2013 Ny-Alesund (IU.KBS)": KBS
+  - "Pakistan \u2013 Nilore (II.NIL)": NIL
+  - "Panama \u2013 Isla Barro Colorado (CU.BCIP)": BCIP
+  - "Paraguay \u2013 Villa Florida (GT.CPUP)": CPUP
+  - "Peru \u2013 Nana (II.NNA)": NNA
+  - "Philippines \u2013 Davao (IU.DAV)": DAV
+  - "Republic of Kiribati \u2013 Kiritimati Island (IU.XMAS)": XMAS
+  - "Republic of Kiribati \u2013 Tarawa Island (IU.TARA)": TARA
+  - "Republic of Korea \u2013 Inchon (IU.INCN)": INCN
+  - "Russia \u2013 Arti (II.ARTI)": ARTI
+  - "Russia \u2013 Bilibino (IU.BILL)": BILL
+  - "Russia \u2013 Kislovodsk (II.KIV)": KIV
+  - "Russia \u2013 Lovozero (II.LVZ)": LVZ
+  - "Russia \u2013 Magadan (IU.MA2)": MA2
+  - "Russia \u2013 Obninsk (II.OBN)": OBN
+  - "Russia \u2013 Petropavlovsk (IU.PET)": PET
+  - "Russia \u2013 Talaya (II.TLY)": TLY
+  - "Russia \u2013 Tiksi (IU.TIXI)": TIXI
+  - "Russia \u2013 Yakutsk (IU.YAK)": YAK
+  - "Russia \u2013 Yuzhno Sakhalinsk (IU.YSS)": YSS
+  - "Samoa \u2013 Afiamalu (IU.AFI)": AFI
+  - "Saudi Arabia \u2013 Ar Rayn (II.RAYN)": RAYN
+  - "Seychelles \u2013 Mahe (II.MSEY)": MSEY
+  - "Solomon Islands \u2013 Honiara (IU.HNR)": HNR
+  - "South Africa \u2013 Boshof (GT.BOSA)": BOSA
+  - "South Africa \u2013 Sutherland (II.SUR)": SUR
+  - "South Georgia Island \u2013 Hope Point (II.HOPE)": HOPE
+  - "South Pacific \u2013 Pitcairn Island (IU.PTCN)": PTCN
+  - "South Pole Remote Earth Science Observatory (Quiet Zone) (IU.QSPA)": QSPA
+  - "Spain \u2013 San Pablo (IU.PAB)": PAB
+  - "Sri Lanka \u2013 Pallekele (II.PALK)": PALK
+  - "St George's Bermuda \u2013 Bermuda Institute of Ocean Sciences (IU.BBSR)": BBSR
+  - "St. Helena Island \u2013 Horse Pasture (II.SHEL)": SHEL
+  - "Taiwan \u2013 Taipei (IU.TATO)": TATO
+  - "Tajikistan \u2013 Simiganj (II.SIMI)": SIMI
+  - "Thailand \u2013 Chiang Mai (IU.CHTO)": CHTO
+  - "Tristan da Cunha (IU.TRIS)": TRIS
+  - "Turkey \u2013 Ankara (IU.ANTO)": ANTO
+  - "Turks and Caicos Islands \u2013 Grand Turk (CU.GRTK)": GRTK
+  - "Tuvalu \u2013 Funafuti (IU.FUNA)": FUNA
+  - "Uganda \u2013 Mbarara (II.MBAR)": MBAR
+  - "UK \u2013 Scotland \u2013 Eskdalemuir (II.ESK)": ESK
+  - "Ukraine \u2013 Kiev (IU.KIEV)": KIEV
+  - "United Arab Emirates \u2013 Sharjah \u2013 Univ. of Sharjah (II.UOSS)": UOSS
+  - "USA \u2013 Alabama \u2013 Brewton (US.BRAL)": BRAL
+  - "USA \u2013 Alabama \u2013 Lakeview Retreat (US.LRAL)": LRAL
+  - "USA \u2013 Alaska \u2013 Aleutian Islands \u2013 Adak (IU.ADK)": ADK
+  - "USA \u2013 Alaska \u2013 Central Alaska \u2013 Eagle (US.EGAK)": EGAK
+  - "USA \u2013 Alaska \u2013 College Outpost (IU.COLA)": COLA
+  - "USA \u2013 Alaska \u2013 Kodiak Island (II.KDAK)": KDAK
+  - "USA \u2013 Alaska \u2013 Southeastern Alaska \u2013 Wrangell Island (US.WRAK)": WRAK
+  - "USA \u2013 Arizona \u2013 Tucson (IU.TUC)": TUC
+  - "USA \u2013 Arizona \u2013 Wupatki (US.WUAZ)": WUAZ
+  - "USA \u2013 Arkansas \u2013 Mount Ida (US.MIAR)": MIAR
+  - "USA \u2013 California \u2013 Pinon Flat (II.PFO)": PFO
+  - "USA \u2013 Colorado \u2013 Great Sand Dunes National Park (US.SDCO)": SDCO
+  - "USA \u2013 Colorado \u2013 Idaho Springs (US.ISCO)": ISCO
+  - "USA \u2013 Colorado \u2013 Mesa Verde (US.MVCO)": MVCO
+  - "USA \u2013 CT \u2013 Westport (NE.WSPT)": WSPT
+  - "USA \u2013 Florida \u2013 Disney Wilderness Preserve (IU.DWPF)": DWPF
+  - "USA \u2013 Georgia \u2013 Godfrey (US.GOGA)": GOGA
+  - "USA \u2013 Hawaii \u2013 Kipapa (IU.KIP)": KIP
+  - "USA \u2013 Hawaii \u2013 Pohakuloa (IU.POHA)": POHA
+  - "USA \u2013 Idaho \u2013 Auburn Hatchery (US.AHID)": AHID
+  - "USA \u2013 Idaho \u2013 Hailey (US.HLID)": HLID
+  - "USA \u2013 Idaho \u2013 Near Browns Crk and Slater Flat Rd (IW.MFID)": MFID
+  - "USA \u2013 Idaho \u2013 Pearl Lake (IW.PLID)": PLID
+  - "USA \u2013 Illinois \u2013 Hopedale (US.HDIL)": HDIL
+  - "USA \u2013 Indiana \u2013 Wyandotte Cave (IU.WCI)": WCI
+  - "USA \u2013 Iowa \u2013 State Center (US.SCIA)": SCIA
+  - "USA \u2013 Johnston Island (IU.JOHN)": JOHN
+  - "USA \u2013 Kansas \u2013 Cedar Bluff (US.CBKS)": CBKS
+  - "USA \u2013 Kansas \u2013 Kansas State University--Konza Prairie (US.KSU1)": KSU1
+  - "USA \u2013 MA \u2013 Chestnut Hill (NE.BCX)": BCX
+  - "USA \u2013 MA \u2013 Weston \u2013 Weston Observatory (NE.WES)": WES
+  - "USA \u2013 Maine \u2013 Peaks-Kenny State Park (US.PKME)": PKME
+  - "USA \u2013 Massachusetts \u2013 Adam Dziewonski Observatory (Oak Ridge) (IU.HRV)": HRV
+  - "USA \u2013 ME \u2013 Machias (NE.EMMW)": EMMW
+  - "USA \u2013 ME \u2013 Waterville (NE.WVL)": WVL
+  - "USA \u2013 Michigan \u2013 Ann Arbor (US.AAM)": AAM
+  - "USA \u2013 Michigan \u2013 Grayling (US.GLMI)": GLMI
+  - "USA \u2013 Midway Island (IU.MIDW)": MIDW
+  - "USA \u2013 Minnesota \u2013 Agassiz National Wildlife Refuge (US.AGMN)": AGMN
+  - "USA \u2013 Minnesota \u2013 Ely (US.EYMN)": EYMN
+  - "USA \u2013 Mississippi \u2013 Vicksburg (US.VBMS)": VBMS
+  - "USA \u2013 Missouri \u2013 Cathedral Cave (IU.CCM)": CCM
+  - "USA \u2013 Montana \u2013 Bozeman (US.BOZ)": BOZ
+  - "USA \u2013 Montana \u2013 Dagmar (US.DGMT)": DGMT
+  - "USA \u2013 Montana \u2013 Dillon (IW.DLMT)": DLMT
+  - "USA \u2013 Montana \u2013 Eagleton (US.EGMT)": EGMT
+  - "USA \u2013 Montana \u2013 LASA Array (US.LAO)": LAO
+  - "USA \u2013 Montana \u2013 Missoula (US.MSO)": MSO
+  - "USA \u2013 Montana \u2013 Red Lodge (US.RLMT)": RLMT
+  - "USA \u2013 Nebraska \u2013 Ogallala (US.OGNE)": OGNE
+  - "USA \u2013 Nevada \u2013 Elko (US.ELK)": ELK
+  - "USA \u2013 Nevada \u2013 Topopah Spring (US.TPNV)": TPNV
+  - "USA \u2013 New Hampshire \u2013 Lisbon (US.LBNH)": LBNH
+  - "USA \u2013 New Mexico \u2013 Albuquerque (IU.ANMO)": ANMO
+  - "USA \u2013 New York \u2013 Binghamton (US.BINY)": BINY
+  - "USA \u2013 New York \u2013 Lake Ozonia (US.LONY)": LONY
+  - "USA \u2013 NH \u2013 Hanover (NE.HNH)": HNH
+  - "USA \u2013 NY \u2013 Troy (NE.TRY)": TRY
+  - "USA \u2013 Ohio \u2013 Alum Creek State Park (US.ACSO)": ACSO
+  - "USA \u2013 Oklahoma \u2013 Wichita Mountains (US.WMOK)": WMOK
+  - "USA \u2013 Oregon \u2013 Blue Mountains Array (Baker) (US.BMO)": BMO
+  - "USA \u2013 Oregon \u2013 Corvallis (IU.COR)": COR
+  - "USA \u2013 Oregon \u2013 Wild Horse Valley (US.WVOR)": WVOR
+  - "USA \u2013 Pennsylvania \u2013 Erie (US.ERPA)": ERPA
+  - "USA \u2013 Pennsylvania \u2013 Standing Stone (IU.SSPA)": SSPA
+  - "USA \u2013 Puerto Rico \u2013 San Juan (IU.SJG)": SJG
+  - "USA \u2013 South Carolina \u2013 New Hope (US.NHSC)": NHSC
+  - "USA \u2013 South Dakota \u2013 Black Hills (IU.RSSD)": RSSD
+  - "USA \u2013 South Dakota \u2013 Sioux Falls \u2013 EROS Data Center (US.ECSD)": ECSD
+  - "USA \u2013 Tennessee \u2013 Tazewell (US.TZTN)": TZTN
+  - "USA \u2013 Tennessee \u2013 Waverly (IU.WVT)": WVT
+  - "USA \u2013 Texas \u2013 Amarillo (US.AMTX)": AMTX
+  - "USA \u2013 Texas \u2013 Cornudas Mountains (US.MNTX)": MNTX
+  - "USA \u2013 Texas \u2013 Hockley (IU.HKT)": HKT
+  - "USA \u2013 Texas \u2013 Junction (US.JCT)": JCT
+  - "USA \u2013 Texas \u2013 Kingsville (US.KVTX)": KVTX
+  - "USA \u2013 Texas \u2013 Nacogdoches (US.NATX)": NATX
+  - "USA \u2013 Utah \u2013 Cache County \u2013 Hardware Ranch (US.HWUT)": HWUT
+  - "USA \u2013 Utah \u2013 Tooele County \u2013 Dugway (US.DUG)": DUG
+  - "USA \u2013 Virginia \u2013 Blacksburg (US.BLA)": BLA
+  - "USA \u2013 Virginia \u2013 Corbin (Fredericksburg Observatory) (US.CBN)": CBN
+  - "USA \u2013 Washington \u2013 Neilton Lookout (US.NLWA)": NLWA
+  - "USA \u2013 Washington \u2013 Newport (US.NEW)": NEW
+  - "USA \u2013 West Virginia \u2013 Mont Chateau (US.MCWV)": MCWV
+  - "USA \u2013 Wisconsin \u2013 Near Bowden and Sunny Slope Rds (US.JFWS)": JFWS
+  - "USA \u2013 Wyoming \u2013 Boulder Array Site 6 (Pinedale Array Site 6) (US.BW06)": BW06
+  - "USA \u2013 Wyoming \u2013 Flagg Ranch (IW.FLWY)": FLWY
+  - "USA \u2013 Wyoming \u2013 Fox Creek (IW.FXWY)": FXWY
+  - "USA \u2013 Wyoming \u2013 Indian Meadow (IW.IMW)": IMW
+  - "USA \u2013 Wyoming \u2013 Moose Ponds (IW.MOOW)": MOOW
+  - "USA \u2013 Wyoming \u2013 Snow King Mountain (IW.SNOW)": SNOW
+  - "USA \u2013 Wyoming \u2013 Teton Pass (IW.TPAW)": TPAW
+  - "USA \u2013 Wyoming \u2013 Yellowstone National Park \u2013 Lake (Yellowstone--Lake) (US.LKWY)": LKWY
+  - "Uzbekistan \u2013 Jizzax (II.JZAX)": JZAX
+  - "Venezuela \u2013 Santo Domingo (IU.SDV)": SDV
+  - "VT \u2013 Waterbury (NE.VT1)": VT1
+  - "Wake Island (IU.WAKE)": WAKE
+  - "Western Australia \u2013 Marble Bar (IU.MBWA)": MBWA
+  - "Wyoming USA \u2013 Long Hollow (IW.LOHW)": LOHW
+  - "Zambia \u2013 Lusaka (IU.LSZ)": LSZ
+name: Live Seismograph
+description: 24-hour drum from a USGS station
+refresh_interval: 30

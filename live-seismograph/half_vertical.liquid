@@ -1,0 +1,33 @@
+<div class="layout layout--col layout--stretch gap--xsmall">
+  {% if sta_offline %}
+  <div class="flex flex--col flex--center stretch-x grow gap--small">
+    <span class="title title--small lg:title--base text--center" data-clamp="3">{{ offline_msg }}</span>
+    <span class="label label--small lg:label--base">Pick another station in the plugin settings.</span>
+  </div>
+  {% else %}
+  <div class="flex flex--row stretch-x grow h--0 gap--xsmall">
+    <div class="w--[44px] lg:w--[72px] no-shrink h--full flex flex--col">
+      {%- for k in (0..23) -%}{%- assign ago = 23 | minus: k -%}{%- assign r = ago | modulo: 6 -%}
+      <div class="grow h--0 flex flex--row flex--right flex--center-y">{% if ago == 0 %}<span class="label lg:label--base label--inverted">Now</span>{% elsif r == 0 %}<span class="label label--small lg:label--base">-{{ ago }} h</span>{% endif %}</div>
+      {%- endfor -%}
+    </div>
+    <svg class="grow h--full" xmlns="http://www.w3.org/2000/svg" viewBox="145 53.36 910 702.24" preserveAspectRatio="none">{{ heli_defs }}{{ heli_img }}</svg>
+  </div>
+  <div class="flex flex--row stretch-x gap--xsmall">
+    <div class="w--[44px] lg:w--[72px] no-shrink"></div>
+    <div class="grid grid--cols-2 grow">
+      <span class="label label--small lg:label--base">0 min</span>
+      <div class="flex flex--row flex--between"><span class="label label--small lg:label--base">30</span><span class="label label--small lg:label--base">60</span></div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="flex flex--col flex--left stretch-x">
+    <span class="description lg:description--large" data-clamp="2" data-clamp-lg-portrait="3">{{ quake_line }}</span>
+    <span class="label label--small lg:label--base label--gray 1bit:text--black" data-clamp="2" data-clamp-lg-portrait="3">Each line is one hour, newest at the bottom. {{ credit }}</span>
+  </div>
+</div>
+<div class="title_bar">
+  <img class="image image-stroke" src="data:image/svg+xml;base64,{{ seis_icon | base64_encode }}" />
+  <span class="title">{{ title }}</span>
+  <span class="instance">{{ sta }} · 24 h</span>
+</div>
