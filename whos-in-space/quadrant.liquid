@@ -1,0 +1,14 @@
+<div class='layout layout--col layout--center gap--small'>
+  {% if error != blank %}
+  <span class='label lg:label--large'>{{ error }}</span>
+  {% else %}
+  <span class='value value--xxlarge lg:value--mega value--tnums'>{{ total }}</span>
+  <span class='title title--small lg:title--large text--center'>{{ people_word }}</span>
+  <span class='label label--small lg:label--large text--center' data-clamp='2'>{{ station_line }}</span>
+  {% endif %}
+</div>
+<div class='title_bar'>
+  <img class='image' src='data:image/svg+xml;base64,{{ orbit_icon | base64_encode }}' />
+  <span class='title'>{{ title }}</span>
+  <span class='instance'>corquaid</span>
+</div>

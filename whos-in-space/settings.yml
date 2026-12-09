@@ -1,0 +1,24 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.6
+serverless_language: node
+refresh_interval_floor: '60'
+polling_url: https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json
+polling_headers:
+polling_body:
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+custom_fields:
+- keyname: about
+  name: About This Plugin
+  field_type: author_bio
+  category: education
+  github_url: https://github.com/samporter14
+  description: Everyone in orbit right now, grouped by spacecraft and station, with the flight day of each mission. Data from the People in Space API by corquaid (github.com/corquaid/international-space-station-APIs), a community-maintained list that is updated by hand after launches and landings, so it can lag real events by a few days. Unofficial; not affiliated with NASA, CMSA, Roscosmos or any space agency.
+name: Who's in Space
+description: Everyone in orbit, by spacecraft
+refresh_interval: 360
