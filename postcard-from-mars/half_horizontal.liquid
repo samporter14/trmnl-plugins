@@ -1,0 +1,20 @@
+<div class='layout layout--row layout--stretch gap--medium'>
+  {% if p %}
+  <div class='flex flex--col flex--center stretch-y w--[45cqw] no-shrink'>
+    <img class='image image-dither image--cover h--full w--full' src='{{ p.image }}' />
+  </div>
+  <div class='flex flex--col flex--left flex--center-y gap--xsmall stretch-y grow'>
+    <span class='value value--small lg:value--large'>Sol {{ p.sol }}</span>
+    <span class='title lg:title--large'>{{ p.rover }}</span>
+    <span class='description lg:description--xlarge' data-clamp='1'>{{ p.camera }}</span>
+    <span class='label label--small lg:label--large'>{{ p.date }}, {{ p.ago }}</span>
+  </div>
+  {% else %}
+  <span class='title'>{{ error }}</span>
+  {% endif %}
+</div>
+<div class='title_bar'>
+  <img class='image' src='data:image/svg+xml;base64,{{ mars_icon | base64_encode }}' />
+  <span class='title'>{{ title }}</span>
+  <span class='instance'>{{ credit_line }}</span>
+</div>

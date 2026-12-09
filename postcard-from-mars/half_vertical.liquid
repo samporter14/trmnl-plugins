@@ -1,0 +1,22 @@
+<div class='layout layout--col layout--top layout--stretch gap--small'>
+  {% if p %}
+  <div class='flex flex--col flex--center stretch-x h--[68cqh] no-shrink'>
+    <img class='image image-dither image--cover h--full w--full' src='{{ p.image }}' />
+  </div>
+  <div class='flex flex--col flex--left gap--xsmall stretch-x no-shrink'>
+    <div class='flex flex--row flex--left flex--bottom gap--small stretch-x'>
+      <span class='value value--small lg:value--large'>Sol {{ p.sol }}</span>
+      <span class='title title--small lg:title--large'>{{ p.rover }}</span>
+    </div>
+    <span class='description lg:description--xlarge' data-clamp='1'>{{ p.camera }}</span>
+    <span class='label label--small lg:label--large'>{{ p.date }}, {{ p.ago }}</span>
+  </div>
+  {% else %}
+  <span class='title'>{{ error }}</span>
+  {% endif %}
+</div>
+<div class='title_bar'>
+  <img class='image' src='data:image/svg+xml;base64,{{ mars_icon | base64_encode }}' />
+  <span class='title'>{{ title }}</span>
+  <span class='instance'>NASA/JPL-Caltech</span>
+</div>
