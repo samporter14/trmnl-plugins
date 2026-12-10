@@ -15,7 +15,8 @@
   <img class='image' src='data:image/svg+xml;base64,{{ hya_icon | base64_encode }}' />
   {% if ok %}
   <span class='title'>{{ paper }}<span class='portrait:hidden'>{% if place != blank %}, {{ place }}{% endif %}</span></span>
-  <span class='instance portrait:hidden'>{{ date_label }} · {{ when_long }}</span>
+  <span class='instance portrait:hidden lg:hidden'>{{ date_short }} · {{ when_long }}</span>
+  <span class='instance hidden lg:landscape:block'>{{ date_label }} · {{ when_long }}</span>
   <span class='instance hidden portrait:block'>{{ date_short }} · {{ when_short }}</span>
   {% else %}
   <span class='title'>{{ title }}</span>
