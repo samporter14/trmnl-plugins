@@ -18,6 +18,10 @@ None of these plugins need an API key or an account.
 | [PDB Structure of the Day](pdb-structure-of-the-day/) | One structure a day from the latest weekly Protein Data Bank release | Coming soon |
 | [Art Forms in Nature](art-forms-in-nature/) | A plate from Ernst Haeckel's *Kunstformen der Natur* with a short natural history note | Coming soon |
 | [100 Years Ago Today](hundred-years-ago/) | The front page of a newspaper printed 100 years ago today, from the Library of Congress's Chronicling America | Not published |
+| [Amtrak Station Board](amtrak-station-board/) | Upcoming Amtrak trains at any station, with scheduled and expected times, via the unofficial Amtraker API | Not published |
+| [Live Seismograph](live-seismograph/) | A live 24-hour seismograph drum from any of about 220 USGS stations worldwide | In TRMNL review |
+| [Who's in Space](whos-in-space/) | Everyone in orbit right now, grouped by spacecraft and station, from corquaid's community People in Space list | In TRMNL review |
+| [Postcard from Mars](postcard-from-mars/) | The newest raw photo from NASA's Curiosity or Perseverance rover, with its sol and camera | In TRMNL review |
 
 Recipe links will be added here once TRMNL lists each one in its public directory. Until then you can rebuild a plugin by hand: create a private plugin on trmnl.com and paste in the files, or use TRMNL's plugin import.
 
@@ -25,7 +29,7 @@ Recipe links will be added here once TRMNL lists each one in its public director
 
 Pick **Install** on a recipe to get updates, or **Fork** to change it. The code here is the same as what each recipe runs.
 
-These plugins are unofficial. They are not affiliated with or endorsed by TRMNL, AAATA/TheRide, CDC, Europe PMC, RCSB PDB, Wikimedia or the Library of Congress. Each data source keeps its own terms; see the plugin's README.
+These plugins are unofficial. They are not affiliated with or endorsed by TRMNL, AAATA/TheRide, CDC, Europe PMC, RCSB PDB, Wikimedia, the Library of Congress, Amtrak, Amtraker, USGS, corquaid, NASA, JPL or any other space agency. Each data source keeps its own terms; see the plugin's README.
 
 ## Issues
 

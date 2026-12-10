@@ -1,0 +1,32 @@
+<div class='layout layout--row layout--stretch gap--medium lg:portrait:layout--col'>
+  {% if p %}
+  <div class='flex flex--col flex--center stretch-y w--[58cqw] lg:portrait:w--full lg:portrait:h--[58cqh] no-shrink'>
+    <img class='image image-dither image--cover h--full w--full' src='{{ p.image }}' />
+  </div>
+  <div class='flex flex--col flex--left flex--between stretch-y grow lg:portrait:stretch-x'>
+    <div class='flex flex--col flex--left gap--small stretch-x'>
+      <span class='value value--large lg:value--xxlarge'>Sol {{ p.sol }}</span>
+      <div class='flex flex--col flex--left gap--xsmall stretch-x'>
+        <div class='flex flex--row flex--left flex--top gap--small stretch-x'><span class='label lg:label--large label--underline w--[84px] lg:w--[124px] no-shrink'>Rover</span><span class='description description--large lg:description--xlarge'>{{ p.rover }}</span></div>
+        <div class='flex flex--row flex--left flex--top gap--small stretch-x'><span class='label lg:label--large label--underline w--[84px] lg:w--[124px] no-shrink'>Camera</span><span class='description description--large lg:description--xlarge' data-clamp='2'>{{ p.camera }}</span></div>
+        <div class='flex flex--row flex--left flex--top gap--small stretch-x'><span class='label lg:label--large label--underline w--[84px] lg:w--[124px] no-shrink'>Taken</span><span class='description description--large lg:description--xlarge'>{{ p.date }}, {{ p.ago }}</span></div>
+        {% if p.mars_time != blank %}<div class='flex flex--row flex--left flex--top gap--small stretch-x'><span class='label lg:label--large label--underline w--[84px] lg:w--[124px] no-shrink'>Mars time</span><span class='description description--large lg:description--xlarge'>{{ p.mars_time }} local solar time</span></div>{% endif %}
+      </div>
+    </div>
+    <div class='flex flex--col flex--left gap--xsmall stretch-x'>
+      {% if other %}<span class='label label--small lg:label--base'>Newest from {{ other.rover }}: sol {{ other.sol }}, {{ other.date }}</span>{% endif %}
+      <span class='label label--small lg:label--base label--gray 1bit:text--black'>Unprocessed raw image, newest on NASA's public feed</span>
+    </div>
+  </div>
+  {% else %}
+  <div class='flex flex--col flex--center gap--small stretch'>
+    <span class='title lg:title--large'>{{ error }}</span>
+    <span class='description description--large lg:description--xlarge'>It will try again at the next refresh.</span>
+  </div>
+  {% endif %}
+</div>
+<div class='title_bar'>
+  <img class='image' src='data:image/svg+xml;base64,{{ mars_icon | base64_encode }}' />
+  <span class='title'>{{ title }}</span>
+  <span class='instance'>{{ credit_line }}</span>
+</div>
