@@ -1,29 +1,33 @@
 <div class="layout layout--col layout--top layout--stretch-x gap--space-between">
   {% if ok %}
-  <div class="flex flex--col flex--left gap--xsmall stretch-x">
-    <span class="title title--small lg:title--base">Week ending {{ week_short }}</span>
-    <span class="label label--small lg:label--base label--gray 1bit:text--black" data-clamp="2">{{ where_line }}</span>
+  <div class="flex flex--col flex--left stretch-x gap--none">
+    <span class="title title--small lg:title--base" data-clamp="2" data-clamp-portrait="3">{{ place }}</span>
+    <span class="label label--small lg:label--base" data-clamp="1" data-clamp-portrait="2">{{ where_tall }}</span>
   </div>
   {% for p in pathogens %}
-  <div class="flex flex--col flex--left gap--xsmall stretch-x">
-    <span class="title title--small lg:title--base">{{ p.name }}</span>
-    {% if p.current %}
-    <div class="flex flex--row flex--between flex--center-y stretch-x">
-      <span class="value value--xsmall lg:value--large">{{ p.category }}</span>
-      <span class="label label--small lg:label--base">WVAL {{ p.wval }}</span>
+  <div class="flex flex--row flex--left flex--center-y stretch-x gap--small portrait:flex--col portrait:flex--left">
+    <div class="flex flex--col flex--left gap--xsmall w--[46cqw] shrink-0 portrait:w--full">
+      <div class="flex flex--col flex--left gap--xsmall lg:portrait:flex--row lg:portrait:flex--between w--full">
+        <span class="title title--small lg:title--base">{{ p.name }}</span>
+        <span class="value value--small {% if long %}lg:value--small{% else %}lg:value--base{% endif %}">{{ p.headline }}</span>
+      </div>
+      {% if p.current %}
+      {% if p.amount != blank %}<span class="label label--small lg:label--base lg:portrait:hidden">{{ p.amount }}</span>{% endif %}
+      {% if p.detail != blank %}<span class="label hidden lg:portrait:flex lg:label--base">{{ p.detail }}</span>{% endif %}
+      {% if p.count != blank %}<span class="label label--small lg:label--base">{{ p.count }}</span>{% endif %}
+      {% elsif p.has_data %}
+      <span class="label label--small lg:label--base">{{ p.last }}</span>
+      {% else %}
+      <span class="label label--small lg:label--base">{{ p.absent }}</span>
+      {% endif %}
     </div>
-    {% if p.level > 0 %}<div class="progress-dots progress-dots--xsmall lg:progress-dots--small"><div class="track">{% for i in (1..5) %}<div class="dot{% if i <= p.level %} dot--filled{% endif %}"></div>{% endfor %}</div></div>{% endif %}
-    {% elsif p.has_data %}
-    <span class="label label--small">No data this week (last: {{ p.category }}, {{ p.as_of }})</span>
-    {% else %}
-    <span class="label label--small">No data</span>
-    {% endif %}
+    {% render "ww_chart", p: p, height: "h--[20cqh] lg:h--[21cqh] portrait:h--[11cqh] lg:portrait:h--[14cqh]", names: "hidden lg:block lg:w--24" %}
   </div>
   {% endfor %}
   {% else %}
-  <span class="title title--small">{{ error | default: "No data" }}</span>
+  {% render "ww_message", message: message, lines: 18, lines_portrait: 28, small_from: 400 %}
   {% endif %}
-  <span class="label label--small label--gray 1bit:text--black" data-clamp="3">{% if note != blank %}{{ note }} {% endif %}Not case counts. {{ credit }}</span>
+  {% if ok %}<span class="label label--small lg:label--base" data-clamp="5" data-clamp-portrait="10">{% if note != blank %}{{ note }} {% endif %}{{ key_tall }} {{ credit }}</span>{% endif %}
 </div>
 <div class="title_bar">
   <img class="image" src="data:image/svg+xml;base64,{{ ww_icon | base64_encode }}" />

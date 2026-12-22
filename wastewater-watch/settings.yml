@@ -8,11 +8,51 @@ framework_version: 3.4.6
 serverless_language: node
 refresh_interval_floor: '240'
 polling_url: |-
-  {%- assign c = county | default: "Washtenaw" | strip | remove: " County" | remove: " county" | remove: " Parish" | remove: " Borough" | replace: "'", "''" -%}
-  {%- assign st = state | default: "Michigan" | replace: "_", " " | strip | replace: "'", "''" -%}
   {%- assign since = "now" | date: "%s" | minus: 6048000 | date: "%Y-%m-%d" -%}
-  {%- capture w -%}upper(state_territory)=upper('{{ st }}') AND upper(counties_served) like upper('%{{ c }}%') AND week_end >= '{{ since }}'{%- endcapture -%}
-  https://data.cdc.gov/resource/atcp-73re.json?$select=site,counties_served,population_served,source,site_wval,site_wval_category,week_end,pathogen_target,date_updated&$order=week_end%20DESC&$limit=1000&$where={{ w | url_encode }}
+  {%- assign month = "now" | date: "%s" | minus: 2419200 | date: "%Y-%m-%d" -%}
+  {%- assign year = "now" | date: "%s" | minus: 32659200 | date: "%Y-%m-%d" -%}
+  {%- case source -%}
+  {%- when "um" -%}
+  {%- capture samples -%}site='{{ um_plant | default: "954" | remove: "'" }}' AND source='State_Territory' AND sample_collect_date >= '{{ year }}'{%- endcapture -%}
+  {%- capture rows -%}$select=pcr_target,sample_collect_date,pcr_target_detect,pcr_target_flowpop_lin,major_lab_method,population_served,date_updated&$order=sample_collect_date%20DESC&$limit=1000&$where={{ samples | url_encode }}{%- endcapture -%}
+  https://data.cdc.gov/resource/j9g8-acpt.json?{{ rows }}
+  https://data.cdc.gov/resource/ymmh-divb.json?{{ rows }}
+  https://data.cdc.gov/resource/45cq-cw4i.json?{{ rows }}
+  {%- when "pa" -%}
+  {%- capture place -%}municipality='{{ pa_place | default: "Harrisburg" | replace: "'", "''" }}' AND week_ending_on >= '{{ since }}'{%- endcapture -%}
+  https://data.pa.gov/resource/3c5w-gmss.json?$select=week_ending_on,pathogen_target,wval_number,wval_category,county_municipality&$order=week_ending_on%20DESC&$limit=100&$where={{ place | url_encode }}
+  https://data.pa.gov/resource/3c5w-gmss.json?$select=pathogen_target%20as%20virus,wval_category%20as%20level,max(wval_number)%20as%20hi&$group=pathogen_target,wval_category
+  https://data.pa.gov/resource/3c5w-gmss.json?$select=municipality&$group=municipality&$where=week_ending_on%20%3E=%20'{{ month }}'
+  {%- when "chi" -%}
+  {%- capture place -%}sitename='{{ chi_site | default: "All sites" | replace: "'", "''" }}' AND week_end >= '{{ since }}'{%- endcapture -%}
+  https://data.cityofchicago.org/resource/4tzt-ir6h.json?$select=week_end,pathogen,target_wkavg_concentration,wkavg_val,wkavg_val_category&$order=week_end%20DESC&$limit=100&$where={{ place | url_encode }}
+  https://data.cityofchicago.org/resource/4tzt-ir6h.json?$select=pathogen%20as%20virus,wkavg_val_category%20as%20level,max(wkavg_val)%20as%20hi&$group=pathogen,wkavg_val_category
+  https://data.cityofchicago.org/resource/4tzt-ir6h.json?$select=sitename&$group=sitename&$where=week_end%20%3E=%20'{{ month }}'
+  {%- when "wa" -%}
+  https://doh.wa.gov/sites/default/files/Data/Auto-Uploads/Respiratory-Illness/Downloadable_Wastewater.csv
+  {%- when "co" -%}
+  {%- capture samples -%}utility='{{ co_utility | default: "Boulder" | replace: "'", "''" }}' AND pcr_target IN ('sars-cov-2','FLUAV','RSV') AND measure_date >= DATE '{{ year }}'{%- endcapture -%}
+  {%- capture recent -%}measure_date >= DATE '{{ month }}'{%- endcapture -%}
+  {%- assign service = "https://services3.arcgis.com/66aUo8zsujfVXRIT/arcgis/rest/services/CDPHE_Colorado_Wastewater_Surveillance_Data/FeatureServer/0/query?f=json&returnGeometry=false" -%}
+  {{ service }}&resultRecordCount=1000&outFields=pcr_target,measure_date,viral_conc_raw_LP3,publish_date&orderByFields=measure_date%20DESC&where={{ samples | url_encode }}
+  {{ service }}&returnDistinctValues=true&outFields=utility&where={{ recent | url_encode }}
+  {%- when "ca" -%}
+  https://health-infobase.canada.ca/src/data/wastewater/wastewater_trend.csv
+  {%- else -%}
+  {%- assign c = county | default: "Washtenaw" | upcase | remove: " COUNTY" | remove: " PARISH" | remove: " BOROUGH" | replace: "Ñ", "N" | remove: "." | remove: "'" | remove: "’" | remove: "-" | remove: " " | replace: "SAINT", "ST" -%}
+  {%- assign st = state | default: "Michigan" | replace: "_", " " | strip | remove: "'" -%}
+  {%- capture in_county -%}replace(replace(replace(upper(counties_served),' ',''),'-',''),'SAINT','ST') like '%{{ c }}%'{%- endcapture -%}
+  {%- capture wval -%}upper(state_territory)=upper('{{ st }}') AND {{ in_county }} AND week_end >= '{{ since }}'{%- endcapture -%}
+  {%- capture near -%}upper(state_territory)=upper('{{ st }}') AND week_end >= '{{ month }}'{%- endcapture -%}
+  {%- capture samples -%}{{ in_county }} AND sample_collect_date >= '{{ since }}'{%- endcapture -%}
+  {%- capture per_day -%}$select=site,pcr_target,sample_collect_date,pcr_target_detect,count(*)%20as%20n&$group=site,pcr_target,sample_collect_date,pcr_target_detect&$limit=5000&$where={{ samples | url_encode }}{%- endcapture -%}
+  https://data.cdc.gov/resource/atcp-73re.json?$select=site,counties_served,population_served,source,site_wval,site_wval_category,week_end,pathogen_target,date_updated&$order=week_end%20DESC&$limit=2000&$where={{ wval | url_encode }}
+  https://data.cdc.gov/resource/atcp-73re.json?$select=pathogen_target%20as%20virus,site_wval_category%20as%20level,max(site_wval)%20as%20hi&$group=pathogen_target,site_wval_category
+  https://data.cdc.gov/resource/atcp-73re.json?$select=counties_served&$group=counties_served&$where={{ near | url_encode }}
+  https://data.cdc.gov/resource/j9g8-acpt.json?{{ per_day }}
+  https://data.cdc.gov/resource/ymmh-divb.json?{{ per_day }}
+  https://data.cdc.gov/resource/45cq-cw4i.json?{{ per_day }}
+  {%- endcase -%}
 polling_headers:
 polling_body:
 oauth_enabled: 'false'
@@ -21,15 +61,141 @@ custom_fields:
 - keyname: about
   name: About This Plugin
   field_type: author_bio
-  category: education
+  category: education,life
   github_url: https://github.com/samporter14
+  learn_more_url: https://github.com/samporter14/trmnl-plugins/tree/main/wastewater-watch
   description: >-
-    Weekly SARS-CoV-2, influenza A and RSV levels in wastewater from one sewage treatment site near you,
-    straight from CDC's National Wastewater Surveillance System (data.cdc.gov). Shows CDC's own Wastewater
-    Viral Activity Level (WVAL) and category (Very Low to Very High), the data week, the population the site
-    serves, and the last 8 weeks. WVAL compares virus levels with the site's own low baseline over the past
-    2 years; it is not a count of cases. Values are shown exactly as CDC publishes them. CDC posts new data
-    on Fridays. Unofficial; not affiliated with CDC.
+    Weekly SARS-CoV-2, influenza A and RSV results from the wastewater near you, with the last eight weeks for each virus.
+    Pick the source that covers your area: CDC (sites in nearly every state, by county), a University of Michigan lab,
+    Pennsylvania, Chicago, Washington, Colorado or Canada.<br><br>
+    <strong>Levels.</strong> CDC, Pennsylvania, Chicago and Canada publish a level, such as High, and the screen shows theirs.
+    The cut-offs differ by source and by virus: at CDC, 10 is Moderate for influenza A but Very High for RSV.<br><br>
+    <strong>Amounts.</strong> The data files for the Michigan lab, Washington and Colorado hold amounts but no level. For them,
+    the screen says where the week's middle sample falls among the same site's own weeks, up to a year back: bottom 25%,
+    middle 50% or top 25%. That is our calculation, and it can differ from a level on their own dashboards. "Few positives"
+    means that fewer than half of the week's samples contained the virus.<br><br>
+    None of this is a count of cases, and recent weeks can change.<br><br>
+    <strong>Sources.</strong>
+    <a href="https://data.cdc.gov/d/atcp-73re" class="underline">CDC National Wastewater Surveillance System</a>
+    (<a href="https://www.cdc.gov/wastewater/about/wval.html" class="underline">how its levels are calculated</a>; some of its sites are sampled by
+    <a href="https://data.wastewaterscan.org/about/" class="underline">WastewaterSCAN</a>, CC BY-NC 4.0).
+    <a href="https://um.wastewatermonitoring.dataepi.org/" class="underline">Wigginton-Eisenberg Lab, University of Michigan</a>, through CDC's
+    <a href="https://data.cdc.gov/d/j9g8-acpt" class="underline">sample files</a>.
+    <a href="https://data.pa.gov/d/3c5w-gmss" class="underline">Pennsylvania Department of Health</a>.
+    <a href="https://data.cityofchicago.org/d/4tzt-ir6h" class="underline">Chicago Department of Public Health</a>.
+    <a href="https://doh.wa.gov/data-and-statistical-reports/diseases-and-chronic-conditions/communicable-disease-surveillance-data/respiratory-illness-data-dashboard" class="underline">Washington State Department of Health</a>.
+    <a href="https://data-cdphe.opendata.arcgis.com/datasets/CDPHE::cdphe-colorado-wastewater-surveillance-data/about" class="underline">Colorado Department of Public Health and Environment</a>.
+    <a href="https://health-infobase.canada.ca/wastewater/" class="underline">National Wastewater Monitoring of Pathogens</a>, Public Health
+    Agency of Canada; the screen shows a copy of the version published there. Unofficial: not affiliated with or endorsed by
+    any of them.<br><br>
+    <strong>Notice required by the City of Chicago.</strong> “This site provides applications using data that has been modified
+    for use from its original source, www.cityofchicago.org, the official website of the City of Chicago.  The City of Chicago
+    makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site.  The
+    data provided at this site is subject to change at any time.  It is understood that the data provided at this site is being
+    used at one’s own risk.”
+- keyname: source
+  field_type: select
+  name: Data source
+  description: CDC covers the most places. Choose another source if you live in its area.
+  options:
+  - "CDC (United States, by county)": cdc
+  - "University of Michigan lab (seven Michigan cities)": um
+  - "Pennsylvania Department of Health": pa
+  - "Chicago Department of Public Health": chi
+  - "Washington State Department of Health": wa
+  - "Colorado Department of Public Health and Environment": co
+  - "Public Health Agency of Canada": ca
+  default: cdc
+  conditional_validation:
+  - when: "cdc"
+    required:
+    - state
+    - county
+    hidden:
+    - um_plant
+    - pa_place
+    - chi_site
+    - wa_plant
+    - co_utility
+    - ca_place
+  - when: "um"
+    required:
+    - um_plant
+    hidden:
+    - state
+    - county
+    - site_id
+    - site_name
+    - pa_place
+    - chi_site
+    - wa_plant
+    - co_utility
+    - ca_place
+  - when: "pa"
+    required:
+    - pa_place
+    hidden:
+    - state
+    - county
+    - site_id
+    - site_name
+    - um_plant
+    - chi_site
+    - wa_plant
+    - co_utility
+    - ca_place
+  - when: "chi"
+    required:
+    - chi_site
+    hidden:
+    - state
+    - county
+    - site_id
+    - site_name
+    - um_plant
+    - pa_place
+    - wa_plant
+    - co_utility
+    - ca_place
+  - when: "wa"
+    required:
+    - wa_plant
+    hidden:
+    - state
+    - county
+    - site_id
+    - site_name
+    - um_plant
+    - pa_place
+    - chi_site
+    - co_utility
+    - ca_place
+  - when: "co"
+    required:
+    - co_utility
+    hidden:
+    - state
+    - county
+    - site_id
+    - site_name
+    - um_plant
+    - pa_place
+    - chi_site
+    - wa_plant
+    - ca_place
+  - when: "ca"
+    required:
+    - ca_place
+    hidden:
+    - state
+    - county
+    - site_id
+    - site_name
+    - um_plant
+    - pa_place
+    - chi_site
+    - wa_plant
+    - co_utility
 - keyname: state
   field_type: select
   name: State or territory
@@ -69,12 +235,10 @@ custom_fields:
   - 'New Mexico': New Mexico
   - 'New York': New York
   - 'North Carolina': North Carolina
-  - 'North Dakota': North Dakota
   - 'Ohio': Ohio
   - 'Oklahoma': Oklahoma
   - 'Oregon': Oregon
   - 'Pennsylvania': Pennsylvania
-  - 'Puerto Rico': Puerto Rico
   - 'Rhode Island': Rhode Island
   - 'South Carolina': South Carolina
   - 'South Dakota': South Dakota
@@ -92,14 +256,227 @@ custom_fields:
 - keyname: county
   field_type: string
   name: County
-  description: The county the treatment site serves, e.g. Washtenaw.
+  description: The county the treatment site serves, e.g. Washtenaw. If CDC has no site there, the screen lists the counties in your state that do have data.
   placeholder: Washtenaw
   default: Washtenaw
 - keyname: site_id
   field_type: string
   name: Site number (optional)
-  description: CDC numbers each site anonymously. Leave blank to use the site with the newest data that serves the most people. The screen lists the other site numbers in your county.
+  description: CDC lists sites by number only. Leave blank for the largest site that is up to date. The screen shows the other site numbers in your county.
   placeholder: '954'
+  optional: true
+- keyname: site_name
+  field_type: string
+  name: Site nickname (optional)
+  description: Shown instead of the site number, for example the name of your treatment plant. Used only together with a site number.
+  placeholder: Ann Arbor
+  optional: true
+- keyname: um_plant
+  field_type: select
+  name: Treatment plant
+  description: CDC's files list this lab's samples by site number only. We matched the numbers to the plants through the lab's own charts.
+  options:
+  - "Ann Arbor (CDC site 954)": "954"
+  - "Flint (CDC site 794)": "794"
+  - "Jackson (CDC site 845)": "845"
+  - "Mt. Clemens (CDC site 896)": "896"
+  - "Tecumseh (CDC site 888)": "888"
+  - "Wixom (CDC site 2251)": "2251"
+  - "Ypsilanti (CDC site 966)": "966"
+  default: "954"
+  optional: true
+- keyname: pa_place
+  field_type: select
+  name: Place
+  description: Places with recent samples, under the names the state uses.
+  options:
+  - "Abington (Montgomery County)": "Abington"
+  - "Allentown (Lehigh County)": "Allentown"
+  - "Bradford (McKean County)": "Bradford"
+  - "Carlisle (Cumberland County)": "Carlisle"
+  - "Chambersburg (Franklin County)": "Chambersburg"
+  - "Chester City (Delaware County)": "Chester City"
+  - "Chinchilla (Lackawanna County)": "Chinchilla"
+  - "Conshohocken (Montgomery County)": "Conshohocken"
+  - "Cranberry Township (Butler County)": "Cranberry Township"
+  - "East Stroudsburg (Monroe County)": "East Stroudsburg"
+  - "Erie City (Erie County)": "Erie City"
+  - "Eureka (Montgomery County)": "Eureka"
+  - "Harrisburg (Dauphin County)": "Harrisburg"
+  - "Hermitage (Mercer County)": "Hermitage"
+  - "Indiana Borough (Indiana County)": "Indiana Borough"
+  - "Lancaster City (Lancaster County)": "Lancaster City"
+  - "McCandless Site 1 (Allegheny County)": "McCandless Site 1"
+  - "McCandless Site 2 (Allegheny County)": "McCandless Site 2"
+  - "McKeesport (Allegheny County)": "McKeesport"
+  - "Media (Delaware County)": "Media"
+  - "Mount Pocono (Monroe County)": "Mount Pocono"
+  - "North Wales (Montgomery County)": "North Wales"
+  - "Pittsburgh (Allegheny County)": "Pittsburgh"
+  - "Pottstown (Montgomery County)": "Pottstown"
+  - "Sharon (Mercer County)": "Sharon"
+  - "Towamencin (Montgomery County)": "Towamencin"
+  - "Union City (Erie County)": "Union City"
+  - "Upper Dublin (Montgomery County)": "Upper Dublin"
+  - "Upper Montgomery (Montgomery County)": "Upper Montgomery"
+  - "Warminster (Bucks County)": "Warminster"
+  - "Washington & East Washington (Washington County)": "Washington & East Washington"
+  - "West Chester Site 1 (Chester County)": "West Chester Site 1"
+  - "West Chester Site 2 (Chester County)": "West Chester Site 2"
+  - "Wilkes-Barre (Luzerne County)": "Wilkes-Barre"
+  - "York City (York County)": "York City"
+  default: Harrisburg
+  optional: true
+- keyname: chi_site
+  field_type: select
+  name: Sampling site
+  description: The city samples three pumping stations and four community areas.
+  options:
+  - "Chicago (average of all sites)": "All sites"
+  - "125th St pumping station": "125th St PS"
+  - "Austin/Montclare": "Austin/Montclare"
+  - "Chicago Lawn/Ashburn": "Chicago Lawn/Ashburn"
+  - "Little Village": "Little Village"
+  - "North Branch pumping station": "North Branch PS"
+  - "Racine Ave pumping station": "Racine Ave PS"
+  - "West Pullman/Roseland": "West Pullman/Roseland"
+  default: All sites
+  optional: true
+- keyname: wa_plant
+  field_type: select
+  name: Treatment plant
+  description: Plants with recent samples, by county.
+  options:
+  - "Benton County: West Richland": "City of West Richland WWTP"
+  - "Clark County: Marine Park": "Marine Park Wastewater Treatment Facility"
+  - "Clark County: Salmon Creek": "Salmon Creek Treatment Plant Influent"
+  - "Clark County: Westside": "Westside Sewage Treatment Plant"
+  - "Franklin County: Pasco": "City of Pasco Wastewater Treatment Plant"
+  - "Grant County: Ephrata": "Ephrata WWTP"
+  - "Island County: Coupeville": "Coupeville WWTP"
+  - "Island County: Oak Harbor": "Oak Harbor Clean Water Facility"
+  - "Jefferson County: Port Townsend": "City of Port Townsend WWTP"
+  - "King County: Brightwater": "Brightwater Treatment Plant"
+  - "King County: King County South": "King County South Wastewater Treatment Plant"
+  - "King County: West Point": "West Point Wastewater Treatment Plant Influent"
+  - "Kittitas County: Ellensburg": "Ellensburg Wastewater Treatment Facility"
+  - "Okanogan County: Brewster": "City of Brewster WWTP"
+  - "Pierce County: Chambers Creek": "Chambers Creek WWTP"
+  - "Pierce County: Puyallup": "City of Puyallup WWTP"
+  - "Pierce County: Tacoma Central": "Tacoma Central WWTP"
+  - "Skagit County: Mount Vernon": "Mount Vernon WWTP"
+  - "Snohomish County: Alderwood Picnic Point": "Alderwood Picnic Point WWTP"
+  - "Snohomish County: Arlington": "Arlington Water Reclamation Facility"
+  - "Snohomish County: Everett": "City of Everett WWTP"
+  - "Snohomish County: Stanwood": "City of Stanwood WWTP"
+  - "Spokane County: Riverside Park": "Riverside Park Water Reclamation Facility"
+  - "Spokane County: Spokane County Regional": "Spokane County Regional Water Reclamation Facility"
+  - "Thurston County: LOTT Budd Inlet": "LOTT Budd Inlet Water Reclamation Facility Plant Influent"
+  - "Walla Walla County: Walla Walla": "Walla Walla Reclamation and WWTP"
+  - "Whitman County: Pullman": "City of Pullman WWTP"
+  - "Yakima County: Yakima": "City of Yakima WWTP"
+  default: West Point Wastewater Treatment Plant Influent
+  optional: true
+- keyname: co_utility
+  field_type: select
+  name: Utility
+  description: Utilities with recent samples.
+  options:
+  - "Alamosa": "Alamosa"
+  - "Aspen": "Aspen"
+  - "Aurora": "Aurora"
+  - "Boulder": "Boulder"
+  - "Breckenridge (Upper Blue Sanitation District)": "Upper Blue SD - Breckenridge"
+  - "Colorado Springs": "CO Springs - Combined"
+  - "Denver metro: Clear Creek": "Metro Wastewater RWHTF - CC"
+  - "Denver metro: NTP (Northern Treatment Plant)": "Metro Wastewater RWHTF - NTP"
+  - "Denver metro: Platte/Central": "Metro Wastewater RWHTF - PRC"
+  - "Durango": "Durango"
+  - "Fort Collins - Drake": "Fort Collins - Drake"
+  - "Glenwood Springs": "Glenwood Springs"
+  - "Grand Junction - Persigo": "Grand Junction - Persigo"
+  - "Greeley": "Greeley"
+  - "Highlands Ranch Water and Sanitation District": "Highlands Ranch Water and Sanitation District"
+  - "La Junta": "La Junta"
+  - "Montrose": "Montrose"
+  - "Pueblo": "Pueblo"
+  - "Silverthorne/Dillon": "Silverthorne/Dillon"
+  - "South Platte": "South Platte"
+  - "Steamboat Springs": "Steamboat Springs"
+  - "Telluride": "Telluride"
+  default: Boulder
+  optional: true
+- keyname: ca_place
+  field_type: select
+  name: Place
+  description: Places with recent samples, by province. City and province values are averages of their sites, weighted by population.
+  options:
+  - "Canada (national average)": "Canada"
+  - "Alberta (average of its sites)": "Alberta"
+  - "Alberta: Calgary (city average)": "Calgary"
+  - "Alberta: Edmonton (city average)": "Edmonton"
+  - "Alberta: Calgary Bonnybrook": "Calgary Bonnybrook"
+  - "Alberta: Edmonton Goldbar": "Edmonton Goldbar"
+  - "British Columbia (average of its sites)": "British Columbia"
+  - "British Columbia: Metro Vancouver (city average)": "Metro Vancouver"
+  - "British Columbia: Vancouver Annacis Island": "Vancouver Annacis Island"
+  - "British Columbia: Vancouver Iona Island": "Vancouver Iona Island"
+  - "Manitoba (average of its sites)": "Manitoba"
+  - "Manitoba: Winnipeg (city average)": "Winnipeg"
+  - "Manitoba: Winnipeg North End": "Winnipeg North End"
+  - "Manitoba: Winnipeg South End": "Winnipeg South End"
+  - "New Brunswick (average of its sites)": "New Brunswick"
+  - "New Brunswick: Saint John (city average)": "Saint John"
+  - "New Brunswick: Bathurst": "Bathurst"
+  - "New Brunswick: Campbellton": "Campbellton"
+  - "New Brunswick: Edmundston": "Edmundston"
+  - "New Brunswick: Fredericton": "Fredericton"
+  - "New Brunswick: Miramichi": "Miramichi"
+  - "New Brunswick: Moncton": "Moncton"
+  - "New Brunswick: Sackville": "Sackville"
+  - "New Brunswick: Saint John - Eastern Site": "Saint John - Eastern Site"
+  - "New Brunswick: Saint John - Lancaster Site": "Saint John - Lancaster Site"
+  - "Newfoundland and Labrador (average of its sites)": "Newfoundland and Labrador"
+  - "Newfoundland and Labrador: St. John's": "St. John's"
+  - "Nova Scotia (average of its sites)": "Nova Scotia"
+  - "Nova Scotia: Halifax (city average)": "Halifax"
+  - "Nova Scotia: Halifax Halifax": "Halifax Halifax"
+  - "Ontario (average of its sites)": "Ontario"
+  - "Ontario: Kingston (city average)": "Kingston"
+  - "Ontario: London (city average)": "London"
+  - "Ontario: Peel Region (city average)": "Peel Region"
+  - "Ontario: Toronto (city average)": "Toronto"
+  - "Ontario: Kingston Cataraqui Bay": "Kingston Cataraqui Bay"
+  - "Ontario: London Greenway North": "London Greenway North"
+  - "Ontario: London Greenway South": "London Greenway South"
+  - "Ontario: Peel G.E. Booth": "Peel G.E. Booth"
+  - "Ontario: Toronto Ashbridges Bay": "Toronto Ashbridges Bay"
+  - "Ontario: Toronto Humber": "Toronto Humber"
+  - "Prince Edward Island (average of its sites)": "Prince Edward Island"
+  - "Prince Edward Island: City of Charlottetown and Town of Stratford": "City of Charlottetown and Town of Stratford"
+  - "Quebec (average of its sites)": "Quebec"
+  - "Quebec: Montreal (city average)": "Montreal"
+  - "Quebec: Montreal North": "Montreal North"
+  - "Quebec: Montreal South": "Montreal South"
+  - "Saskatchewan (average of its sites)": "Saskatchewan"
+  - "Saskatchewan: Assiniboia (SARS-CoV-2 only)": "Assiniboia"
+  - "Saskatchewan: Battleford (SARS-CoV-2 only)": "Battleford"
+  - "Saskatchewan: Birch Hills (SARS-CoV-2 only)": "Birch Hills"
+  - "Saskatchewan: Estevan (SARS-CoV-2 only)": "Estevan"
+  - "Saskatchewan: La Ronge (SARS-CoV-2 only)": "La Ronge"
+  - "Saskatchewan: Maple Creek (SARS-CoV-2 only)": "Maple Creek"
+  - "Saskatchewan: Meadow Lake (SARS-CoV-2 only)": "Meadow Lake"
+  - "Saskatchewan: Moose Jaw (SARS-CoV-2 only)": "Moose Jaw"
+  - "Saskatchewan: North Battleford (SARS-CoV-2 only)": "North Battleford"
+  - "Saskatchewan: Prince Albert (SARS-CoV-2 only)": "Prince Albert"
+  - "Saskatchewan: Regina": "Regina"
+  - "Saskatchewan: Saskatoon (SARS-CoV-2 only)": "Saskatoon"
+  - "Saskatchewan: Swift Current (SARS-CoV-2 only)": "Swift Current"
+  - "Saskatchewan: Yorkton (SARS-CoV-2 only)": "Yorkton"
+  - "Yukon (average of its sites)": "Yukon"
+  - "Yukon: Whitehorse (city average)": "Whitehorse"
+  - "Yukon: Whitehorse - Marwell": "Whitehorse - Marwell"
+  default: Canada
   optional: true
 name: Wastewater Watch
 description: COVID, flu A, RSV in wastewater

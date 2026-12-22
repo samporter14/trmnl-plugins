@@ -1,5 +1,45 @@
-{%- assign c = county | default: "Washtenaw" | strip | remove: " County" | remove: " county" | remove: " Parish" | remove: " Borough" | replace: "'", "''" -%}
-{%- assign st = state | default: "Michigan" | replace: "_", " " | strip | replace: "'", "''" -%}
 {%- assign since = "now" | date: "%s" | minus: 6048000 | date: "%Y-%m-%d" -%}
-{%- capture w -%}upper(state_territory)=upper('{{ st }}') AND upper(counties_served) like upper('%{{ c }}%') AND week_end >= '{{ since }}'{%- endcapture -%}
-https://data.cdc.gov/resource/atcp-73re.json?$select=site,counties_served,population_served,source,site_wval,site_wval_category,week_end,pathogen_target,date_updated&$order=week_end%20DESC&$limit=1000&$where={{ w | url_encode }}
+{%- assign month = "now" | date: "%s" | minus: 2419200 | date: "%Y-%m-%d" -%}
+{%- assign year = "now" | date: "%s" | minus: 32659200 | date: "%Y-%m-%d" -%}
+{%- case source -%}
+{%- when "um" -%}
+{%- capture samples -%}site='{{ um_plant | default: "954" | remove: "'" }}' AND source='State_Territory' AND sample_collect_date >= '{{ year }}'{%- endcapture -%}
+{%- capture rows -%}$select=pcr_target,sample_collect_date,pcr_target_detect,pcr_target_flowpop_lin,major_lab_method,population_served,date_updated&$order=sample_collect_date%20DESC&$limit=1000&$where={{ samples | url_encode }}{%- endcapture -%}
+https://data.cdc.gov/resource/j9g8-acpt.json?{{ rows }}
+https://data.cdc.gov/resource/ymmh-divb.json?{{ rows }}
+https://data.cdc.gov/resource/45cq-cw4i.json?{{ rows }}
+{%- when "pa" -%}
+{%- capture place -%}municipality='{{ pa_place | default: "Harrisburg" | replace: "'", "''" }}' AND week_ending_on >= '{{ since }}'{%- endcapture -%}
+https://data.pa.gov/resource/3c5w-gmss.json?$select=week_ending_on,pathogen_target,wval_number,wval_category,county_municipality&$order=week_ending_on%20DESC&$limit=100&$where={{ place | url_encode }}
+https://data.pa.gov/resource/3c5w-gmss.json?$select=pathogen_target%20as%20virus,wval_category%20as%20level,max(wval_number)%20as%20hi&$group=pathogen_target,wval_category
+https://data.pa.gov/resource/3c5w-gmss.json?$select=municipality&$group=municipality&$where=week_ending_on%20%3E=%20'{{ month }}'
+{%- when "chi" -%}
+{%- capture place -%}sitename='{{ chi_site | default: "All sites" | replace: "'", "''" }}' AND week_end >= '{{ since }}'{%- endcapture -%}
+https://data.cityofchicago.org/resource/4tzt-ir6h.json?$select=week_end,pathogen,target_wkavg_concentration,wkavg_val,wkavg_val_category&$order=week_end%20DESC&$limit=100&$where={{ place | url_encode }}
+https://data.cityofchicago.org/resource/4tzt-ir6h.json?$select=pathogen%20as%20virus,wkavg_val_category%20as%20level,max(wkavg_val)%20as%20hi&$group=pathogen,wkavg_val_category
+https://data.cityofchicago.org/resource/4tzt-ir6h.json?$select=sitename&$group=sitename&$where=week_end%20%3E=%20'{{ month }}'
+{%- when "wa" -%}
+https://doh.wa.gov/sites/default/files/Data/Auto-Uploads/Respiratory-Illness/Downloadable_Wastewater.csv
+{%- when "co" -%}
+{%- capture samples -%}utility='{{ co_utility | default: "Boulder" | replace: "'", "''" }}' AND pcr_target IN ('sars-cov-2','FLUAV','RSV') AND measure_date >= DATE '{{ year }}'{%- endcapture -%}
+{%- capture recent -%}measure_date >= DATE '{{ month }}'{%- endcapture -%}
+{%- assign service = "https://services3.arcgis.com/66aUo8zsujfVXRIT/arcgis/rest/services/CDPHE_Colorado_Wastewater_Surveillance_Data/FeatureServer/0/query?f=json&returnGeometry=false" -%}
+{{ service }}&resultRecordCount=1000&outFields=pcr_target,measure_date,viral_conc_raw_LP3,publish_date&orderByFields=measure_date%20DESC&where={{ samples | url_encode }}
+{{ service }}&returnDistinctValues=true&outFields=utility&where={{ recent | url_encode }}
+{%- when "ca" -%}
+https://health-infobase.canada.ca/src/data/wastewater/wastewater_trend.csv
+{%- else -%}
+{%- assign c = county | default: "Washtenaw" | upcase | remove: " COUNTY" | remove: " PARISH" | remove: " BOROUGH" | replace: "Ñ", "N" | remove: "." | remove: "'" | remove: "’" | remove: "-" | remove: " " | replace: "SAINT", "ST" -%}
+{%- assign st = state | default: "Michigan" | replace: "_", " " | strip | remove: "'" -%}
+{%- capture in_county -%}replace(replace(replace(upper(counties_served),' ',''),'-',''),'SAINT','ST') like '%{{ c }}%'{%- endcapture -%}
+{%- capture wval -%}upper(state_territory)=upper('{{ st }}') AND {{ in_county }} AND week_end >= '{{ since }}'{%- endcapture -%}
+{%- capture near -%}upper(state_territory)=upper('{{ st }}') AND week_end >= '{{ month }}'{%- endcapture -%}
+{%- capture samples -%}{{ in_county }} AND sample_collect_date >= '{{ since }}'{%- endcapture -%}
+{%- capture per_day -%}$select=site,pcr_target,sample_collect_date,pcr_target_detect,count(*)%20as%20n&$group=site,pcr_target,sample_collect_date,pcr_target_detect&$limit=5000&$where={{ samples | url_encode }}{%- endcapture -%}
+https://data.cdc.gov/resource/atcp-73re.json?$select=site,counties_served,population_served,source,site_wval,site_wval_category,week_end,pathogen_target,date_updated&$order=week_end%20DESC&$limit=2000&$where={{ wval | url_encode }}
+https://data.cdc.gov/resource/atcp-73re.json?$select=pathogen_target%20as%20virus,site_wval_category%20as%20level,max(site_wval)%20as%20hi&$group=pathogen_target,site_wval_category
+https://data.cdc.gov/resource/atcp-73re.json?$select=counties_served&$group=counties_served&$where={{ near | url_encode }}
+https://data.cdc.gov/resource/j9g8-acpt.json?{{ per_day }}
+https://data.cdc.gov/resource/ymmh-divb.json?{{ per_day }}
+https://data.cdc.gov/resource/45cq-cw4i.json?{{ per_day }}
+{%- endcase -%}

@@ -13,7 +13,7 @@ None of these plugins need an API key or an account.
 | Plugin | What it shows | TRMNL recipe |
 |---|---|---|
 | [Ann Arbor Bus Arrivals](ann-arbor-bus-arrivals/) | Real-time bus arrivals for up to four AAATA/TheRide stops in Ann Arbor and Ypsilanti | In TRMNL review |
-| [Wastewater Watch](wastewater-watch/) | Weekly SARS-CoV-2, influenza A and RSV wastewater levels for one US treatment site, from CDC NWSS | Coming soon |
+| [Wastewater Watch](wastewater-watch/) | Weekly SARS-CoV-2, influenza A and RSV results from the wastewater near you, from CDC or one of six other US and Canadian sources | Coming soon |
 | [Virology Paper of the Day](virology-paper-of-the-day/) | One new virology paper a day from bioRxiv and virology journals, via Europe PMC | Coming soon |
 | [PDB Structure of the Day](pdb-structure-of-the-day/) | One structure a day from the latest weekly Protein Data Bank release | Coming soon |
 | [Art Forms in Nature](art-forms-in-nature/) | A plate from Ernst Haeckel's *Kunstformen der Natur* with a short natural history note | Coming soon |
@@ -29,7 +29,7 @@ Recipe links will be added here once TRMNL lists each one in its public director
 
 Pick **Install** on a recipe to get updates, or **Fork** to change it. The code here is the same as what each recipe runs.
 
-These plugins are unofficial. They are not affiliated with or endorsed by TRMNL, AAATA/TheRide, CDC, Europe PMC, RCSB PDB, Wikimedia, the Library of Congress, Amtrak, Amtraker, USGS, corquaid, NASA, JPL or any other space agency. Each data source keeps its own terms; see the plugin's README.
+These plugins are unofficial. They are not affiliated with or endorsed by TRMNL, AAATA/TheRide, CDC, the Wigginton-Eisenberg Lab, the health departments of Pennsylvania, Chicago, Washington and Colorado, the Public Health Agency of Canada, Europe PMC, RCSB PDB, Wikimedia, the Library of Congress, Amtrak, Amtraker, USGS, corquaid, NASA, JPL or any other space agency. Each data source keeps its own terms; see the plugin's README.
 
 ## Issues
 
