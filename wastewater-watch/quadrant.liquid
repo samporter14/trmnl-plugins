@@ -1,18 +1,27 @@
 <div class="layout layout--col layout--top layout--stretch-x gap--space-between">
   {% if ok %}
-  <span class="label label--small lg:label--base" data-clamp="1">Week ending {{ week_short }} · site {{ site.id }}</span>
+  <div class="flex flex--col flex--left stretch-x gap--none">
+    {% comment %} The OG has no room for the source in this title bar when it stands upright. {% endcomment %}
+    <span class="label label--small hidden portrait:flex lg:portrait:hidden">{{ bar }}</span>
+    <span class="label label--small lg:label--base" data-clamp="1" data-clamp-portrait="2">{{ where_small }}</span>
+  </div>
   {% for p in pathogens %}
-  <div class="flex flex--row flex--between flex--center-y stretch-x">
-    <span class="label lg:label--large">{{ p.name }}</span>
-    <span class="title title--small lg:title--base">{% if p.current %}{{ p.category }}{% else %}No data{% endif %}</span>
+  <div class="flex flex--col stretch-x gap--xsmall">
+    <div class="flex flex--row flex--between flex--center-y stretch-x w--full gap--small">
+      <span class="title title--small lg:title--base w--[26cqw] shrink-0 lg:w--auto portrait:w--auto">{{ p.name }}</span>
+      <div class="flex w--full lg:hidden portrait:hidden">{% render "ww_chart", p: p, height: "h--8", names: "hidden", plain: true %}</div>
+      <span class="value value--xsmall lg:value--small {% if long %}portrait:value--xxsmall lg:portrait:value--small{% endif %} w--[36cqw] text--right shrink-0 lg:w--auto portrait:w--auto">{{ p.headline }}</span>
+    </div>
+    <div class="hidden lg:flex portrait:flex w--full">{% render "ww_chart", p: p, height: "h--[14cqh] portrait:h--[15cqh] lg:portrait:h--[16cqh]", names: "hidden" %}</div>
   </div>
   {% endfor %}
   {% else %}
-  <span class="title title--small">{{ error | default: "No data" }}</span>
+  {% render "ww_message", message: message, lines: 6, lines_portrait: 14, small_from: 150 %}
   {% endif %}
-  <span class="label label--small label--gray 1bit:text--black" data-clamp="1">{% if stale %}Data {{ days_old }} days old · {% endif %}Not case counts · CDC</span>
+  {% if ok %}<span class="label label--small lg:label--base" data-clamp="2" data-clamp-portrait="3">{{ key_small }}</span>{% endif %}
 </div>
 <div class="title_bar">
   <img class="image" src="data:image/svg+xml;base64,{{ ww_icon | base64_encode }}" />
   <span class="title">{{ title }}</span>
+  <span class="instance">{{ bar_short }}</span>
 </div>

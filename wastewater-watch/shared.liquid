@@ -2,6 +2,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5C9 7 6.5 10 6.5 13.5a5.5 5.5 0 0 0 11 0C17.5 10 15 7 12 2.5z"/><path d="M2 21c1.7 0 1.7-1 3.3-1s1.7 1 3.4 1 1.6-1 3.3-1 1.7 1 3.3 1 1.7-1 3.4-1 1.6 1 3.3 1"/></svg>
 {%- endcapture -%}
 {%- assign title = trmnl.plugin_settings.instance_name | default: "Wastewater Watch" -%}
-{%- capture where_line -%}{% if site %}Site {{ site.id }} · serves {{ site.population }} people · {{ place }}{% else %}{{ place }}{% endif %}{%- endcapture -%}
-{%- capture caveat -%}WVAL compares virus RNA in wastewater with this site's own low baseline. It is not a case count.{%- endcapture -%}
-{%- capture credit -%}CDC NWSS · data.cdc.gov{% if cdc_updated != blank %} · posted {{ cdc_updated }}{% endif %}{%- endcapture -%}
+
+{% comment %}
+  Eight weeks of one virus, on its own scale. Plain SVG in percentages, so it fits any box and needs no script.
+  p: the virus. height: size classes for the picture. names: classes for the band names, or "hidden".
+  from, to: first and last week, shown under the axis when given. plain: true leaves out the cut-off lines.
+{% endcomment %}
+{% template ww_chart %}
+{%- if p.chart -%}
+<div class="flex flex--row flex--top gap--xsmall w--full">
+  {% if names != "hidden" and p.chart.bands.size > 0 %}
+  <svg class="label label--small lg:label--base shrink-0 {{ height }} {{ names }}" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+    {% for b in p.chart.bands %}<text x="0" y="{{ b.y }}%" dy="0.33em" fill="currentColor">{{ b.name }}</text>{% endfor %}
+  </svg>
+  {% endif %}
+  <div class="flex flex--col gap--none w--full">
+    <svg class="label label--small w--full {{ height }}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" stroke="black" stroke-width="0.085em">
+      {% unless plain %}{% for y in p.chart.lines %}<line x1="0" x2="100%" y1="{{ y }}%" y2="{{ y }}%" stroke-dasharray="0.085em 0.255em" />{% endfor %}{% endunless %}
+      {% for b in p.chart.bars %}
+      <rect x="{{ b.x }}%" y="{{ b.y }}%" width="{{ b.w }}%" height="{{ b.h }}%" fill="{% if b.hollow %}white{% else %}black{% endif %}" />
+      {% if b.cut %}<rect x="{{ b.x | minus: 1 }}%" y="8%" width="{{ b.w | plus: 2 }}%" height="0.3em" fill="white" stroke="none" />{% endif %}
+      {% endfor %}
+      <line x1="0" x2="100%" y1="{{ p.chart.axis }}%" y2="{{ p.chart.axis }}%" stroke-width="0.17em" />
+    </svg>
+    {% if from != blank %}
+    <div class="flex flex--row flex--between stretch-x w--full">
+      <span class="label label--small lg:label--base">{{ from }}</span>
+      <span class="label label--small lg:label--base">{{ to }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{%- endif -%}
+{% endtemplate %}
+
+{% comment %} Nothing to show. message: title, help, and sometimes a list of places to choose from. lines, lines_portrait: how many lines the list may take. small_from: lists longer than this many characters are set in small print. {% endcomment %}
+{% template ww_message %}
+<div class="flex flex--col flex--left stretch-x gap--medium">
+  <span class="title title--base lg:title--large">{{ message.title }}</span>
+  {% if message.list != blank %}
+  <div class="flex flex--col flex--left gap--xsmall">
+    <span class="label label--base lg:label--large">{{ message.lead }}</span>
+    <span class="label {% if message.list.size > small_from %}label--small lg:label--base{% else %}label--base lg:label--large{% endif %}" data-clamp="{{ lines }}" data-clamp-portrait="{{ lines_portrait }}">{{ message.list }}</span>
+  </div>
+  {% else %}
+  <span class="label label--base lg:label--large">{{ message.help }}</span>
+  {% endif %}
+</div>
+{% endtemplate %}
